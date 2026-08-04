@@ -75,25 +75,44 @@ export default function App() {
   // Add or Edit save handler
   const handleSaveEntity = (entityKey: ViewTab, formData: any) => {
     setFleetData(prev => {
-      const list = [...(prev[entityKey as keyof FleetData] as any[])];
+      const isEdit = !!formData.id;
+      const recordId = formData.id || generateUid();
+      const recordToSave = { ...formData, id: recordId };
+
       let updatedVehicles = [...prev.vehicles];
+      let updatedMaintenance = [...prev.maintenance];
       let updatedReleases = [...prev.releases];
+      let updatedReturns = [...(prev.returns || [])];
+      let updatedAccidents = [...prev.accidents];
       let updatedOdometer = [...prev.odometer];
 
-      if (formData.id) {
-        // Edit existing
-        const idx = list.findIndex(item => item.id === formData.id);
-        if (idx !== -1) {
-          list[idx] = { ...formData };
+      const saveInArray = (list: any[]) => {
+        if (isEdit) {
+          const idx = list.findIndex(item => item.id === recordId);
+          if (idx !== -1) {
+            list[idx] = recordToSave;
+          } else {
+            list.push(recordToSave);
+          }
+        } else {
+          list.push(recordToSave);
         }
-      } else {
-        // Create new
-        const newRecord = { ...formData, id: generateUid() };
-        list.push(newRecord);
-      }
+      };
 
-      // Smart side effects when logging a Return Record
-      if (entityKey === 'returns') {
+      if (entityKey === 'vehicles') {
+        saveInArray(updatedVehicles);
+      } else if (entityKey === 'maintenance') {
+        saveInArray(updatedMaintenance);
+      } else if (entityKey === 'releases') {
+        saveInArray(updatedReleases);
+        // Automatically mark vehicle status as Released if release status is Out
+        if (formData.status === 'Out' && formData.vehicleId) {
+          updatedVehicles = updatedVehicles.map(v =>
+            v.id === formData.vehicleId ? { ...v, status: 'Released' } : v
+          );
+        }
+      } else if (entityKey === 'returns') {
+        saveInArray(updatedReturns);
         const vehicleId = formData.vehicleId;
         const returnDate = formData.returnDate || new Date().toISOString().slice(0, 10);
 
@@ -109,9 +128,9 @@ export default function App() {
         updatedVehicles = updatedVehicles.map(v => {
           if (v.id === vehicleId) {
             let nextStatus = v.status;
-            if (formData.condition === 'Needs Service') {
+            if (formData.condition === 'Needs Service' || formData.condition === 'Damaged') {
               nextStatus = 'In Maintenance';
-            } else if (v.status === 'Released' || v.status === 'Active') {
+            } else {
               nextStatus = 'Active';
             }
             return { ...v, status: nextStatus };
@@ -133,13 +152,18 @@ export default function App() {
             });
           }
         }
+      } else if (entityKey === 'accidents') {
+        saveInArray(updatedAccidents);
+      } else if (entityKey === 'odometer') {
+        saveInArray(updatedOdometer);
       }
 
       return {
-        ...prev,
-        [entityKey]: list,
         vehicles: updatedVehicles,
+        maintenance: updatedMaintenance,
         releases: updatedReleases,
+        returns: updatedReturns,
+        accidents: updatedAccidents,
         odometer: updatedOdometer,
       };
     });
