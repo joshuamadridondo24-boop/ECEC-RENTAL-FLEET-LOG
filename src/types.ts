@@ -21,6 +21,19 @@ export type AccidentStatus = 'Reported' | 'Under Repair' | 'Closed';
 export type ReturnCondition = 'Excellent' | 'Good' | 'Needs Service' | 'Damaged';
 export type FuelLevel = 'Full' | '3/4' | '1/2' | '1/4' | 'Empty';
 
+export type UserRole = 'admin' | 'headoffice' | 'manager';
+
+export interface UserAccount {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  department: string;
+  accessCode?: string;
+  createdAt: string;
+  registeredBy?: string;
+}
+
 export interface Vehicle {
   id: string;
   plate: string;
@@ -102,9 +115,10 @@ export interface FleetData {
   returns: ReturnRecord[];
   accidents: AccidentRecord[];
   odometer: OdometerRecord[];
+  users?: UserAccount[];
 }
 
-export type ViewTab = 'overview' | 'vehicles' | 'maintenance' | 'releases' | 'returns' | 'accidents' | 'odometer';
+export type ViewTab = 'overview' | 'vehicles' | 'maintenance' | 'releases' | 'returns' | 'accidents' | 'odometer' | 'users';
 
 export interface AlertItem {
   id: string;

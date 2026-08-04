@@ -223,6 +223,22 @@ export function tableConfigFor(data: FleetData, entityKey: ViewTab, companyFilte
     };
   }
 
+  if (entityKey === 'users') {
+    const usersList = data.users || [];
+    return {
+      head: [['Full Name', 'Email Address', 'Role', 'Department / Entity', 'Access Code', 'Registered Date', 'Registered By']],
+      body: usersList.map(u => [
+        u.name,
+        u.email,
+        u.role === 'admin' ? 'Admin' : u.role === 'headoffice' ? 'Head Office' : 'Fleet Manager',
+        u.department,
+        u.accessCode || '—',
+        fmtDate(u.createdAt),
+        u.registeredBy || 'Admin'
+      ])
+    };
+  }
+
   return { head: [[]], body: [] };
 }
 
@@ -234,7 +250,8 @@ export function exportEntityPDF(data: FleetData, entityKey: ViewTab, companyFilt
     releases: 'Vehicle Release Tracking',
     returns: 'Returned Vehicles Inspection Log',
     accidents: 'Car Accident Log',
-    odometer: 'Odometer Monitoring'
+    odometer: 'Odometer Monitoring',
+    users: 'Registered Users & Head Office Registry'
   };
 
   const title = titles[entityKey] || entityKey;

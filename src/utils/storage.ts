@@ -173,6 +173,28 @@ export const INITIAL_DATA: FleetData = {
       notes: 'Return check reading',
     },
   ],
+  users: [
+    {
+      id: 'usr-admin-01',
+      name: 'System Admin',
+      email: 'admin@fleetlogbook.com',
+      role: 'admin',
+      department: 'Fleet Operations HQ',
+      accessCode: 'ADM-9021',
+      createdAt: '2026-08-01',
+      registeredBy: 'System Superadmin',
+    },
+    {
+      id: 'usr-ho-02',
+      name: 'Head Office Executive',
+      email: 'headoffice@fleetlogbook.com',
+      role: 'headoffice',
+      department: 'Executive Management',
+      accessCode: 'HO-5820',
+      createdAt: '2026-08-02',
+      registeredBy: 'System Admin',
+    },
+  ],
 };
 
 export function loadFleetData(): FleetData {
@@ -190,6 +212,7 @@ export function loadFleetData(): FleetData {
       returns: parsed.returns || [],
       accidents: parsed.accidents || [],
       odometer: parsed.odometer || [],
+      users: parsed.users || INITIAL_DATA.users,
     };
   } catch (err) {
     console.error('Failed to load fleet data from localStorage:', err);

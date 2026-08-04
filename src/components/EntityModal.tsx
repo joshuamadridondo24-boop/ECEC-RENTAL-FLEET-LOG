@@ -63,6 +63,16 @@ export const EntityModal: React.FC<EntityModalProps> = ({
           vehicleId: vehicles[0]?.id || '',
           date: new Date().toISOString().slice(0, 10),
         });
+      } else if (entityKey === 'users') {
+        setForm({
+          name: '',
+          email: '',
+          role: 'headoffice',
+          department: 'Executive Head Office',
+          accessCode: 'HO-' + Math.floor(1000 + Math.random() * 9000),
+          createdAt: new Date().toISOString().slice(0, 10),
+          registeredBy: 'Admin',
+        });
       }
     }
   }, [entityKey, initialData, vehicles]);
@@ -808,6 +818,95 @@ export const EntityModal: React.FC<EntityModalProps> = ({
                   placeholder={lang === 'ar' ? 'اسم الموظف / الفاحص' : 'Inspector / employee name'}
                   value={form.recordedBy || ''}
                   onChange={e => handleChange('recordedBy', e.target.value)}
+                  className="w-full bg-[var(--panel-2)] border border-[var(--border)] text-[var(--text)] text-xs px-3 py-2 rounded-lg focus:outline-hidden focus:border-[var(--accent)]"
+                />
+              </div>
+            </>
+          )}
+
+          {/* USERS / ADMIN REGISTRATION FIELDS */}
+          {entityKey === 'users' && (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--text-dim)] mb-1">
+                    {lang === 'ar' ? 'الاسم الكامل' : 'Full Name'} <span className="text-[var(--danger)]">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder={lang === 'ar' ? 'مثل: عبد العزيز العتيبي' : 'e.g. Abdulaziz Al-Otaibi'}
+                    value={form.name || ''}
+                    onChange={e => handleChange('name', e.target.value)}
+                    className="w-full bg-[var(--panel-2)] border border-[var(--border)] text-[var(--text)] text-xs px-3 py-2 rounded-lg focus:outline-hidden focus:border-[var(--accent)]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--text-dim)] mb-1">
+                    {lang === 'ar' ? 'البريد الإلكتروني' : 'Email Address'} <span className="text-[var(--danger)]">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    placeholder="official@company.com"
+                    value={form.email || ''}
+                    onChange={e => handleChange('email', e.target.value)}
+                    className="w-full bg-[var(--panel-2)] border border-[var(--border)] text-[var(--text)] text-xs px-3 py-2 rounded-lg focus:outline-hidden focus:border-[var(--accent)]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--text-dim)] mb-1">
+                    {lang === 'ar' ? 'نوع الحساب / الدور' : 'User Role'} <span className="text-[var(--danger)]">*</span>
+                  </label>
+                  <select
+                    value={form.role || 'headoffice'}
+                    onChange={e => handleChange('role', e.target.value)}
+                    className="w-full bg-[var(--panel-2)] border border-[var(--border)] text-[var(--text)] text-xs px-3 py-2 rounded-lg focus:outline-hidden focus:border-[var(--accent)]"
+                  >
+                    <option value="admin">{t('userRoleAdmin')}</option>
+                    <option value="headoffice">{t('userRoleHeadOffice')}</option>
+                    <option value="manager">{t('userRoleManager')}</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--text-dim)] mb-1">
+                    {t('accessCode')}
+                  </label>
+                  <input
+                    type="text"
+                    value={form.accessCode || ''}
+                    onChange={e => handleChange('accessCode', e.target.value)}
+                    className="w-full bg-[var(--panel-2)] border border-[var(--border)] text-[var(--text)] text-xs px-3 py-2 rounded-lg focus:outline-hidden focus:border-[var(--accent)] font-mono-code font-bold"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[var(--text-dim)] mb-1">
+                  {lang === 'ar' ? 'القسم / الإدارة التابعة' : 'Department / Entity'} <span className="text-[var(--danger)]">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder={lang === 'ar' ? 'المكتب الرئيسي - وزارة / شركة' : 'Head Office Oversight / Fleet HQ'}
+                  value={form.department || ''}
+                  onChange={e => handleChange('department', e.target.value)}
+                  className="w-full bg-[var(--panel-2)] border border-[var(--border)] text-[var(--text)] text-xs px-3 py-2 rounded-lg focus:outline-hidden focus:border-[var(--accent)]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[var(--text-dim)] mb-1">
+                  {t('registeredBy')}
+                </label>
+                <input
+                  type="text"
+                  placeholder="System Admin"
+                  value={form.registeredBy || 'Admin'}
+                  onChange={e => handleChange('registeredBy', e.target.value)}
                   className="w-full bg-[var(--panel-2)] border border-[var(--border)] text-[var(--text)] text-xs px-3 py-2 rounded-lg focus:outline-hidden focus:border-[var(--accent)]"
                 />
               </div>

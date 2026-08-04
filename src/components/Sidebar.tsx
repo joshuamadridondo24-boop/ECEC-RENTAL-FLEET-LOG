@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { ViewTab } from '../types';
-import { LayoutDashboard, Car, Wrench, ArrowRightLeft, RotateCcw, AlertTriangle, Gauge, Download, Upload, FileText, Sun, Moon, Languages } from 'lucide-react';
+import { LayoutDashboard, Car, Wrench, ArrowRightLeft, RotateCcw, AlertTriangle, Gauge, Download, Upload, FileText, Sun, Moon, Languages, ShieldCheck, LogOut } from 'lucide-react';
 import { useThemeLanguage } from '../context/ThemeLanguageContext';
 
 interface SidebarProps {
@@ -12,6 +12,7 @@ interface SidebarProps {
   onResetData: () => void;
   onImportJson: (jsonString: string) => void;
   onExportJson: () => void;
+  onLogout?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -22,7 +23,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onExportFullPdf,
   onResetData,
   onImportJson,
-  onExportJson
+  onExportJson,
+  onLogout,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { lang, toggleLang, theme, toggleTheme, t } = useThemeLanguage();
@@ -35,6 +37,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'returns', labelKey: 'returns', icon: <RotateCcw className="w-4 h-4 opacity-85" /> },
     { id: 'accidents', labelKey: 'accidents', icon: <AlertTriangle className="w-4 h-4 opacity-85" /> },
     { id: 'odometer', labelKey: 'odometer', icon: <Gauge className="w-4 h-4 opacity-85" /> },
+    { id: 'users', labelKey: 'users', icon: <ShieldCheck className="w-4 h-4 opacity-85 text-[#B47EE5]" /> },
   ];
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -172,6 +175,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onChange={handleFileChange}
             />
           </div>
+
+          {onLogout && (
+            <button
+              type="button"
+              onClick={onLogout}
+              className="w-full flex items-center justify-center gap-1.5 bg-[var(--danger)]/10 hover:bg-[var(--danger)]/20 border border-[var(--danger)]/30 text-[var(--danger)] rounded-lg py-1.5 px-2 text-[11.5px] font-semibold transition-colors cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>{t('logout')}</span>
+            </button>
+          )}
 
           <button
             type="button"

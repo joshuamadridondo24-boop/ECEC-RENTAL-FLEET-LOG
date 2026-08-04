@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FleetData, ViewTab } from './types';
+import { FleetData, ViewTab, UserAccount } from './types';
 import { loadFleetData, saveFleetData, generateUid, INITIAL_DATA } from './utils/storage';
 import { exportEntityPDF, exportFullReportPDF } from './utils/pdfExport';
 import { Sidebar } from './components/Sidebar';
@@ -11,15 +11,24 @@ import { ReleasesView } from './components/ReleasesView';
 import { ReturnedView } from './components/ReturnedView';
 import { AccidentsView } from './components/AccidentsView';
 import { OdometerView } from './components/OdometerView';
+import { UsersView, RoleBadge } from './components/UsersView';
+import { LoginModal } from './components/LoginModal';
 import { EntityModal } from './components/EntityModal';
 import { Toast } from './components/Toast';
-import { Menu, Languages, Sun, Moon } from 'lucide-react';
+import { Menu, Languages, Sun, Moon, LogOut } from 'lucide-react';
 import { useThemeLanguage } from './context/ThemeLanguageContext';
 
 export default function App() {
   const [fleetData, setFleetData] = useState<FleetData>(loadFleetData());
   const [activeView, setActiveView] = useState<ViewTab>('overview');
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    const stored = localStorage.getItem('fleet_is_authenticated');
+    return stored !== null ? stored === 'true' : true;
+  });
+  const [activeUserId, setActiveUserId] = useState<string>(() => {
+    return localStorage.getItem('fleet_active_user_id') || fleetData.users?.[0]?.id || 'usr-admin-01';
+  });
   const { lang, toggleLang, theme, toggleTheme, t } = useThemeLanguage();
 
   const [companyFilters, setCompanyFilters] = useState<Record<string, string>>({
@@ -43,6 +52,28 @@ export default function App() {
   useEffect(() => {
     saveFleetData(fleetData);
   }, [fleetData]);
+
+  useEffect(() => {
+    localStorage.setItem('fleet_active_user_id', activeUserId);
+  }, [activeUserId]);
+
+  useEffect(() => {
+    localStorage.setItem('fleet_is_authenticated', String(isAuthenticated));
+  }, [isAuthenticated]);
+
+  const handleLogin = (user: UserAccount) => {
+    setActiveUserId(user.id);
+    setIsAuthenticated(true);
+    localStorage.setItem('fleet_is_authenticated', 'true');
+    localStorage.setItem('fleet_active_user_id', user.id);
+    showToast(t('loginSuccess'));
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    localStorage.setItem('fleet_is_authenticated', 'false');
+    showToast(t('loggedOutSuccess'));
+  };
 
   const showToast = (message: string, isError?: boolean) => {
     setToast({ message, isError });
@@ -85,6 +116,7 @@ export default function App() {
       let updatedReturns = [...(prev.returns || [])];
       let updatedAccidents = [...prev.accidents];
       let updatedOdometer = [...prev.odometer];
+      let updatedUsers = [...(prev.users || [])];
 
       const saveInArray = (list: any[]) => {
         if (isEdit) {
@@ -156,6 +188,8 @@ export default function App() {
         saveInArray(updatedAccidents);
       } else if (entityKey === 'odometer') {
         saveInArray(updatedOdometer);
+      } else if (entityKey === 'users') {
+        saveInArray(updatedUsers);
       }
 
       return {
@@ -165,6 +199,7 @@ export default function App() {
         returns: updatedReturns,
         accidents: updatedAccidents,
         odometer: updatedOdometer,
+        users: updatedUsers,
       };
     });
 
@@ -217,6 +252,8 @@ export default function App() {
     }
   };
 
+  const currentUser = (fleetData.users || []).find(u => u.id === activeUserId) || fleetData.users?.[0];
+
   return (
     <div className="flex min-h-screen bg-[var(--bg)] text-[var(--text)] font-sans antialiased">
       {/* Sidebar */}
@@ -232,6 +269,7 @@ export default function App() {
         onResetData={handleResetData}
         onImportJson={handleImportJson}
         onExportJson={handleExportJson}
+        onLogout={handleLogout}
       />
 
       {/* Main Content Area */}
@@ -272,6 +310,50 @@ export default function App() {
             </button>
           </div>
         </div>
+
+        {/* Header User Account & Quick Status Bar */}
+        {currentUser && (
+          <div className="mb-4 bg-[var(--panel)] border border-[var(--border)] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-full bg-[var(--accent)] text-[#1A1200] font-bold text-xs flex items-center justify-center font-display shadow-xs">
+                {currentUser.name.charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xs font-bold text-[var(--text)]">{currentUser.name}</span>
+                  <RoleBadge role={currentUser.role} />
+                  <span className="text-[10px] bg-[var(--panel-2)] text-[var(--text-faint)] font-mono-code px-1.5 py-0.5 rounded border border-[var(--border)]">
+                    {currentUser.accessCode || 'HO-5820'}
+                  </span>
+                </div>
+                <span className="text-[11px] text-[var(--text-faint)]">{currentUser.department}</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setActiveView('users')}
+                className="text-xs font-semibold text-[var(--accent)] hover:underline cursor-pointer flex items-center gap-1"
+              >
+                <span>{t('users')}</span>
+                <span className="text-[10px] bg-[var(--accent)]/15 px-1.5 py-0.5 rounded font-mono-code">
+                  {fleetData.users?.length || 0}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 bg-[var(--danger)]/10 hover:bg-[var(--danger)]/20 text-[var(--danger)] border border-[var(--danger)]/30 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors"
+                title={t('logout')}
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>{t('logout')}</span>
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Top Status Split-Flap Board */}
         <SplitFlapBoard data={fleetData} />
@@ -382,7 +464,30 @@ export default function App() {
             }}
           />
         )}
+
+        {activeView === 'users' && (
+          <UsersView
+            users={fleetData.users || []}
+            activeUserId={activeUserId}
+            onSelectActiveUser={id => {
+              setActiveUserId(id);
+              showToast(t('toastUpdated'));
+            }}
+            onAddUser={() => setModalState({ isOpen: true, entityKey: 'users' })}
+            onEditUser={u => setModalState({ isOpen: true, entityKey: 'users', editData: u })}
+            onDeleteUser={id => handleDeleteEntity('users', id)}
+            onShareHeadOffice={() => showToast(t('credentialsCopied'))}
+          />
+        )}
       </main>
+
+      {/* Login Access Pass Modal */}
+      {!isAuthenticated && (
+        <LoginModal
+          users={fleetData.users || []}
+          onLogin={handleLogin}
+        />
+      )}
 
       {/* Reusable Entity Modal */}
       {modalState?.isOpen && (
