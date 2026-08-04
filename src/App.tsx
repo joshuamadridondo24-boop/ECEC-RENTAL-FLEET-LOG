@@ -14,8 +14,10 @@ import { OdometerView } from './components/OdometerView';
 import { UsersView, RoleBadge } from './components/UsersView';
 import { LoginModal } from './components/LoginModal';
 import { EntityModal } from './components/EntityModal';
+import { ImportModal } from './components/ImportModal';
+import { ConfirmModal } from './components/ConfirmModal';
 import { Toast } from './components/Toast';
-import { Menu, Languages, Sun, Moon, LogOut } from 'lucide-react';
+import { Menu, Languages, Sun, Moon, LogOut, Upload, FileSpreadsheet } from 'lucide-react';
 import { useThemeLanguage } from './context/ThemeLanguageContext';
 
 export default function App() {
@@ -44,6 +46,14 @@ export default function App() {
     isOpen: boolean;
     entityKey: ViewTab;
     editData?: any;
+  } | null>(null);
+
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [confirmModalState, setConfirmModalState] = useState<{
+    isOpen: boolean;
+    type: 'reset' | 'delete';
+    entityKey?: ViewTab;
+    id?: string;
   } | null>(null);
 
   const [toast, setToast] = useState<{ message: string; isError?: boolean } | null>(null);
@@ -209,13 +219,22 @@ export default function App() {
 
   // Delete record handler
   const handleDeleteEntity = (entityKey: ViewTab, id: string) => {
-    if (confirm(t('confirmDelete'))) {
-      setFleetData(prev => {
-        const list = (prev[entityKey as keyof FleetData] as any[]).filter(item => item.id !== id);
-        return { ...prev, [entityKey]: list };
-      });
-      showToast(t('toastDeleted'));
-    }
+    setConfirmModalState({
+      isOpen: true,
+      type: 'delete',
+      entityKey,
+      id,
+    });
+  };
+
+  const handleConfirmDelete = () => {
+    if (!confirmModalState || !confirmModalState.entityKey || !confirmModalState.id) return;
+    const { entityKey, id } = confirmModalState;
+    setFleetData(prev => {
+      const list = (prev[entityKey as keyof FleetData] as any[]).filter(item => item.id !== id);
+      return { ...prev, [entityKey]: list };
+    });
+    showToast(t('toastDeleted'));
   };
 
   // Export & Import JSON Backups
@@ -244,12 +263,24 @@ export default function App() {
     }
   };
 
+  const handleConfirmImport = (newFleetData: FleetData, isReplace: boolean) => {
+    setFleetData(newFleetData);
+    showToast(t('importSuccessMsg'));
+  };
+
   // Reset all data handler
   const handleResetData = () => {
-    if (confirm(t('confirmReset'))) {
-      setFleetData(INITIAL_DATA);
-      showToast(t('toastImported'));
-    }
+    setConfirmModalState({
+      isOpen: true,
+      type: 'reset',
+    });
+  };
+
+  const handleConfirmReset = () => {
+    const freshData: FleetData = JSON.parse(JSON.stringify(INITIAL_DATA));
+    setFleetData(freshData);
+    saveFleetData(freshData);
+    showToast(t('toastResetSuccess'));
   };
 
   const currentUser = (fleetData.users || []).find(u => u.id === activeUserId) || fleetData.users?.[0];
@@ -269,6 +300,7 @@ export default function App() {
         onResetData={handleResetData}
         onImportJson={handleImportJson}
         onExportJson={handleExportJson}
+        onOpenImportModal={() => setIsImportModalOpen(true)}
         onLogout={handleLogout}
       />
 
@@ -331,6 +363,17 @@ export default function App() {
             </div>
 
             <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setIsImportModalOpen(true)}
+                className="inline-flex items-center gap-1.5 bg-[var(--accent)]/15 hover:bg-[var(--accent)]/25 text-[var(--accent)] border border-[var(--accent)]/30 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors shadow-2xs"
+                title={t('importBackup')}
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{lang === 'ar' ? 'استيراد Excel / PDF' : 'Import Excel / PDF'}</span>
+                <span className="sm:hidden">{lang === 'ar' ? 'استيراد' : 'Import'}</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => setActiveView('users')}
@@ -497,6 +540,34 @@ export default function App() {
           vehicles={fleetData.vehicles}
           onClose={() => setModalState(null)}
           onSave={handleSaveEntity}
+        />
+      )}
+
+      {/* Fleet Data Import Portal Modal (Excel / PDF / CSV / JSON) */}
+      <ImportModal
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        currentFleetData={fleetData}
+        onConfirmImport={handleConfirmImport}
+        onImportJsonBackup={handleImportJson}
+      />
+
+      {/* Confirmation Dialog Modal */}
+      {confirmModalState?.isOpen && (
+        <ConfirmModal
+          isOpen={confirmModalState.isOpen}
+          type={confirmModalState.type}
+          title={confirmModalState.type === 'reset' ? t('resetDataTitle') : t('deleteConfirmTitle')}
+          message={confirmModalState.type === 'reset' ? t('resetDataConfirmMsg') : t('confirmDelete')}
+          confirmText={confirmModalState.type === 'reset' ? t('confirmResetButton') : t('confirmDeleteButton')}
+          onClose={() => setConfirmModalState(null)}
+          onConfirm={() => {
+            if (confirmModalState.type === 'reset') {
+              handleConfirmReset();
+            } else {
+              handleConfirmDelete();
+            }
+          }}
         />
       )}
 

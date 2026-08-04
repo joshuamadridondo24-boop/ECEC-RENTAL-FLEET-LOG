@@ -12,6 +12,7 @@ interface SidebarProps {
   onResetData: () => void;
   onImportJson: (jsonString: string) => void;
   onExportJson: () => void;
+  onOpenImportModal?: () => void;
   onLogout?: () => void;
 }
 
@@ -24,6 +25,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onResetData,
   onImportJson,
   onExportJson,
+  onOpenImportModal,
   onLogout,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -160,17 +162,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => {
+                if (onOpenImportModal) {
+                  onOpenImportModal();
+                } else {
+                  fileInputRef.current?.click();
+                }
+              }}
               title={t('importBackup')}
               className="flex-1 flex items-center justify-center gap-1 bg-transparent hover:bg-[var(--raise)] border border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)] rounded-lg py-1 px-1.5 text-[11px] transition-colors cursor-pointer"
             >
-              <Upload className="w-3 h-3" />
+              <Upload className="w-3 h-3 text-[var(--accent)]" />
               <span>{t('importBackup').split(' ')[0]}</span>
             </button>
             <input
               ref={fileInputRef}
               type="file"
-              accept=".json"
+              accept=".xlsx,.xls,.csv,.pdf,.json"
               className="hidden"
               onChange={handleFileChange}
             />
@@ -189,7 +197,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           <button
             type="button"
-            onClick={onResetData}
+            onClick={() => {
+              setIsOpen(false);
+              onResetData();
+            }}
             className="w-full flex items-center justify-center gap-1.5 bg-transparent hover:bg-[#F85149]/10 border border-[var(--border)] hover:border-[var(--danger)] text-[var(--text-dim)] hover:text-[var(--danger)] rounded-lg py-1 px-2 text-[11px] transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />

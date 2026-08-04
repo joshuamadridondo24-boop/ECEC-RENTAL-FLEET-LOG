@@ -63,6 +63,22 @@ export const translations = {
     totalMaintenanceCost: 'Total Maintenance Cost',
     totalAccidentCost: 'Total Accident Damage Cost',
 
+    // Executive Fleet Analytics
+    executiveAnalytics: 'Executive Fleet Analytics & Health Dashboard',
+    executiveSubtitle: 'Comprehensive operational KPIs, provider distribution, vehicle condition, and predictive health insights',
+    fleetHealthScore: 'Fleet Health Index',
+    operationalEfficiency: 'Fleet Utilization Rate',
+    riskIndex: 'Accident Risk Index',
+    avgMileage: 'Avg Distance / Vehicle',
+    providerBreakdown: 'Provider Allocation & Status Breakdown',
+    conditionDistribution: 'Returned Vehicle Condition Analysis',
+    mileageLeaderboard: 'Highest Odometer Mileage & Utilization',
+    fuelDistribution: 'Fleet Fuel Level Breakdown',
+    executiveInsightsTitle: 'Executive Operational Insights & Action Plan',
+    totalOdometerLogged: 'Total Logged Mileage',
+    openIncidents: 'Open Accident Cases',
+    scheduledServicing: 'Pending Service Orders',
+
     // Filters & Search
     allCompanies: 'All Companies',
     alJomaih: 'Al Jomaih',
@@ -81,8 +97,8 @@ export const translations = {
     addOdometer: 'Add Odometer Entry',
     exportPdf: 'Export PDF',
     exportFullReport: 'Export Full Report',
-    exportBackup: 'Export Backup (JSON)',
-    importBackup: 'Import Backup',
+    exportBackup: 'Export Data Backup (JSON)',
+    importBackup: 'Import Data (Excel / PDF / CSV / JSON)',
     resetData: 'Reset Sample Data',
     edit: 'Edit',
     delete: 'Delete',
@@ -180,6 +196,29 @@ export const translations = {
     toastInvalidFile: 'Invalid backup file format.',
     toastExported: 'Data exported successfully.',
     toastPdfExported: 'PDF report generated successfully.',
+    toastResetSuccess: 'Fleet records reset to default sample dataset.',
+
+    // Confirmation Modal
+    resetDataTitle: 'Reset Fleet Sample Data',
+    resetDataConfirmMsg: 'Are you sure you want to reset all fleet records, vehicles, maintenance logs, releases, and user accounts back to the default sample dataset?',
+    confirmResetButton: 'Reset Sample Data',
+    deleteConfirmTitle: 'Confirm Record Deletion',
+    confirmDeleteButton: 'Delete Record',
+
+    // Excel & PDF Import
+    importModalTitle: 'Import Fleet Data Portal',
+    importModalSubtitle: 'Upload Excel (.xlsx, .xls), CSV, PDF reports, or JSON backup files into Fleet Logbook',
+    dropZoneText: 'Drag and drop your Excel, CSV, PDF, or JSON file here, or click to browse',
+    supportedFormats: 'Supports Excel (.xlsx, .xls), CSV (.csv), PDF (.pdf), and JSON (.json)',
+    downloadTemplate: 'Download Excel Template (.xlsx)',
+    exportToExcel: 'Export Fleet to Excel (.xlsx)',
+    importAppend: 'Append to Existing Fleet',
+    importReplace: 'Replace All Data',
+    targetCategoryLabel: 'Target Data Category',
+    recordsFound: 'records extracted and ready for import',
+    importSuccessMsg: 'Successfully imported records into Fleet Logbook!',
+    parsingFile: 'Parsing and analyzing file contents...',
+    noRecordsParsed: 'No structured fleet records could be parsed from this file. Please verify file formatting or use our Excel template.',
   },
   ar: {
     // App Branding & Navigation
@@ -243,6 +282,22 @@ export const translations = {
     totalMaintenanceCost: 'إجمالي تكاليف الصيانة',
     totalAccidentCost: 'إجمالي أضرار الحوادث',
 
+    // Executive Fleet Analytics
+    executiveAnalytics: 'لوحة التحليلات التنفيذية وصحة الأسطول',
+    executiveSubtitle: 'مؤشرات الأداء التشغيلية الشاملة، توزيع الشركات، حالة المركبات، والتحليلات التنبؤية',
+    fleetHealthScore: 'مؤشر صحة الأسطول',
+    operationalEfficiency: 'معدل استغلال الأسطول',
+    riskIndex: 'مؤشر مخاطر الحوادث',
+    avgMileage: 'متوسط المسافة لكل مركبة',
+    providerBreakdown: 'توزيع وحالة الأسطول حسب الشركة',
+    conditionDistribution: 'تحليل الحالة الفنية للمركبات المرجعة',
+    mileageLeaderboard: 'ترتيب المركبات الأكثر استهلاكاً وقطعاً للمسافات',
+    fuelDistribution: 'توزيع مستويات الوقود في الأسطول',
+    executiveInsightsTitle: 'الرؤيات التشغيلية التنفيذية وخطة العمل',
+    totalOdometerLogged: 'إجمالي المسافات المسجلة بالعداد',
+    openIncidents: 'حوادث مفتوحة قيد المتابعة',
+    scheduledServicing: 'أوامر صيانة قيد الانتظار',
+
     // Filters & Search
     allCompanies: 'جميع الشركات',
     alJomaih: 'الجميح',
@@ -262,7 +317,7 @@ export const translations = {
     exportPdf: 'تصدير PDF',
     exportFullReport: 'تصدير التقرير الكامل',
     exportBackup: 'تصدير نسخة احتياطية (JSON)',
-    importBackup: 'استيراد نسخة احتياطية',
+    importBackup: 'استيراد بيانات (Excel / PDF / CSV / JSON)',
     resetData: 'إعادة تعيين البيانات',
     edit: 'تعديل',
     delete: 'حذف',
@@ -360,6 +415,29 @@ export const translations = {
     toastInvalidFile: 'صيغة ملف النسخة الاحتياطية غير صالحة.',
     toastExported: 'تم تصدير البيانات بنجاح.',
     toastPdfExported: 'تم تصدير تقرير PDF بنجاح.',
+    toastResetSuccess: 'تم إعادة تعيين سجلات الأسطول للبيانات الافتراضية بنجاح.',
+
+    // Confirmation Modal
+    resetDataTitle: 'إعادة تعيين بيانات الأسطول الافتراضية',
+    resetDataConfirmMsg: 'هل أنت متأكد من رغبتك في إعادة تعيين جميع سجلات المركبات والصيانة والتسليم والمستخدمين إلى بيانات العينة الافتراضية؟',
+    confirmResetButton: 'تأكيد إعادة التعيين',
+    deleteConfirmTitle: 'تأكيد حذف السجل',
+    confirmDeleteButton: 'حذف السجل',
+
+    // Excel & PDF Import
+    importModalTitle: 'بوابة استيراد بيانات الأسطول',
+    importModalSubtitle: 'قم برفع ملفات اكسل (.xlsx, .xls) أو CSV أو تقارير PDF أو نسخ JSON الاحتياطية',
+    dropZoneText: 'اسقط ملف الاكسل أو الـ PDF أو CSV أو JSON هنا، أو انقر للاستعراض',
+    supportedFormats: 'يدعم صيغ Excel (.xlsx, .xls) و CSV (.csv) و PDF (.pdf) و JSON (.json)',
+    downloadTemplate: 'تحميل نموذج Excel المعتمد (.xlsx)',
+    exportToExcel: 'تصدير الأسطول إلى Excel (.xlsx)',
+    importAppend: 'إضافة للبيانات الحالية (دمج)',
+    importReplace: 'استبدال جميع البيانات الحالية',
+    targetCategoryLabel: 'تصنيف البيانات المستهدفة',
+    recordsFound: 'سجل تم استخراجها وجاهزة للاستيراد',
+    importSuccessMsg: 'تم استيراد السجلات بنجاح في سجل الأسطول!',
+    parsingFile: 'جاري تحليل ومعالجة محتويات الملف...',
+    noRecordsParsed: 'تعذر استخراج سجلات أسطول مهيكلة من هذا الملف. يرجى التحقق من تنسيق الملف أو استخدام نموذج Excel المعتمد.',
   },
 };
 
