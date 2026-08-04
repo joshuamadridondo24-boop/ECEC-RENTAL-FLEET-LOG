@@ -1,0 +1,8 @@
+{
+  "name": "Remix Fleet Logbook",
+  "description": "Rental vehicle operations logbook tracking fleet status, maintenance, releases, accidents, and odometer readings across providers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
